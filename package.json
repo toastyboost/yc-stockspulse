@@ -1,0 +1,24 @@
+{
+  "name": "yc-function-starter",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "deploy": "npm run build && npx --no-install serverless deploy --stage prod"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.10",
+    "@yandex-cloud/function-types": "^2.1.2",
+    "@yandex-cloud/serverless-plugin": "^1.7.25",
+    "serverless": "^3.40.0",
+    "typescript": "~5.8.3",
+    "vite": "^7.0.0"
+  },
+  "dependencies": {
+    "serverless-dotenv-plugin": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
