@@ -1,6 +1,16 @@
 import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
+
+const srcDir = fileURLToPath(new URL("./src/", import.meta.url));
 
 export default defineConfig({
+  resolve: {
+    alias: [
+      { find: /^#service\//, replacement: `${srcDir}service/` },
+      { find: /^#utils\//, replacement: `${srcDir}utils/` },
+      { find: /^#tasks\//, replacement: `${srcDir}tasks/` },
+    ],
+  },
   build: {
     target: "node18",
     outDir: "dist",
@@ -11,7 +21,12 @@ export default defineConfig({
       fileName: () => "index.js",
     },
     rollupOptions: {
-      external: ["@yandex-cloud/function-types"],
+      external: [
+        "@yandex-cloud/function-types",
+        "node-fetch",
+        "form-data",
+        /^@ydbjs\//,
+      ],
     },
   },
 });

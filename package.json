@@ -1,22 +1,33 @@
 {
-  "name": "yc-function-starter",
+  "name": "yc-stockspulse",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "deploy": "npm run build && npx --no-install serverless deploy --stage prod"
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "deploy": "npm run codegen && npm run build && npx --no-install serverless deploy --stage prod",
+    "codegen": "npm run codegen:ydb && npm run codegen:codemod",
+    "codegen:ydb": "cd src/service/ydb && sqlc-ydb compile && sqlc-ydb generate && sqlc-ydb diff",
+    "codegen:codemod": "node scripts/codemod-ydb-identifiers.mjs"
   },
   "devDependencies": {
+    "@types/jest": "^30.0.0",
     "@types/node": "^24.0.10",
     "@yandex-cloud/function-types": "^2.1.2",
     "@yandex-cloud/serverless-plugin": "^1.7.25",
+    "jest": "^29.7.0",
     "serverless": "^3.40.0",
+    "serverless-dotenv-plugin": "^6.0.0",
+    "ts-jest": "^29.4.15",
     "typescript": "~5.8.3",
     "vite": "^7.0.0"
   },
   "dependencies": {
-    "serverless-dotenv-plugin": "^6.0.0"
+    "@ydbjs/auth": "^6.3.2",
+    "@ydbjs/core": "^6.3.2",
+    "@ydbjs/query": "^6.4.0",
+    "node-fetch": "^3.3.2"
   },
   "engines": {
     "node": ">=22.0.0"

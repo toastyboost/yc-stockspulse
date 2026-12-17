@@ -1,6 +1,5 @@
-frameworkVersion: "3"
-
 service: lambda-service
+frameworkVersion: "3"
 
 plugins:
   - "@yandex-cloud/serverless-plugin"
@@ -27,4 +26,6 @@ functions:
       ENV: ${env:ENV}
     handler: dist/index.lambda
     memorySize: 128
-    timeout: 60
+    timeout: 540
+    account: derzhavin
+
