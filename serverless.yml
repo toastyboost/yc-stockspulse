@@ -28,4 +28,11 @@ functions:
     memorySize: 128
     timeout: 540
     account: derzhavin
+  graphql:
+    environment:
+      ENV: ${env:ENV}
+    handler: dist/index.graphql
+    memorySize: 128
+    timeout: 60
+    account: derzhavin
 

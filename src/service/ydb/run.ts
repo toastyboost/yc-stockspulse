@@ -1,5 +1,3 @@
-
-
 import { Driver } from "@ydbjs/core";
 import { query } from "@ydbjs/query";
 import { MetadataCredentialsProvider } from "@ydbjs/auth/metadata";

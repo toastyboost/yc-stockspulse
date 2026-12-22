@@ -1,16 +1,22 @@
-import { moex } from "#service/gql/source/moex/api";
-import { drop } from "#service/ydb/utils";
-
-import { collect } from "#tasks/collect";
-import { create } from "#tasks/create";
+import { collect, UnknownTickerError } from "#tasks/collect";
 import type { Handler } from "@yandex-cloud/function-types";
 
 export const lambda = async (
   event: Parameters<Handler.Http>[0],
-  context: Parameters<Handler.Http>[1],
 ) => {
 
-  await create.openInterestTable()
+  try {
+    await collect.openInterestBy(event.queryStringParameters?.ticker);
+  } catch (error) {
+    if (error instanceof UnknownTickerError) {
+      return {
+        statusCode: 400,
+        headers: { "content-type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ error: error.message }),
+      };
+    }
+    throw error;
+  }
 
   return {
     statusCode: 200,
@@ -18,3 +24,5 @@ export const lambda = async (
     body: JSON.stringify({}),
   };
 };
+
+export { graphqlHandler as graphql } from "#service/gql/index";

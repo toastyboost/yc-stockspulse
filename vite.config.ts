@@ -25,6 +25,8 @@ export default defineConfig({
         "@yandex-cloud/function-types",
         "node-fetch",
         "form-data",
+        "graphql",
+        "graphql-playground-html",
         /^@ydbjs\//,
       ],
     },

@@ -1,8 +1,8 @@
 version: "2"
 sql:
   - engine: ydb
-    schema: schema.sql
-    queries: queries.sql
+    schema: sql/schema.sql
+    queries: sql/queries.sql
     gen:
       typescript:
         out: "typescript"

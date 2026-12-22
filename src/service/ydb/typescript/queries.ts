@@ -5,6 +5,7 @@ import { Bytes, Float } from "@ydbjs/value/primitive";
 export type ConfigureQuery = (query: Query) => void;
 
 export type UpsertOpenInterestParams = {
+  readonly ticker: string;
   readonly date: string;
   readonly physicalFuturesLong: number;
   readonly physicalFuturesShort: number;
@@ -16,7 +17,40 @@ export type UpsertOpenInterestParams = {
   readonly judicialHoldersShort: number;
 };
 
+export type GetOpenInterestByDateParams = {
+  readonly ticker: string;
+  readonly date: string;
+};
+
 export type GetOpenInterestByDateRow = {
+  readonly ticker: string;
+  readonly date: string;
+  readonly physical_futures_long: number;
+  readonly physical_futures_short: number;
+  readonly physical_holders_long: number;
+  readonly physical_holders_short: number;
+  readonly judicial_futures_long: number;
+  readonly judicial_futures_short: number;
+  readonly judicial_holders_long: number;
+  readonly judicial_holders_short: number;
+};
+
+export type GetOpenInterestDatesByTickerRow = {
+  readonly date: string;
+};
+
+export type GetOpenInterestTickersRow = {
+  readonly ticker: string;
+};
+
+export type GetOpenInterestHistoryParams = {
+  readonly ticker: string;
+  readonly from: string;
+  readonly to: string;
+};
+
+export type GetOpenInterestHistoryRow = {
+  readonly ticker: string;
   readonly date: string;
   readonly physical_futures_long: number;
   readonly physical_futures_short: number;
@@ -37,9 +71,10 @@ export class Queries {
   }
 
   // -- name: UpsertOpenInterest :exec
-  async upsertOpenInterest({ticker}: { ticker: string }, args: UpsertOpenInterestParams, configure?: ConfigureQuery): Promise<void> {
+  async upsertOpenInterest(args: UpsertOpenInterestParams, configure?: ConfigureQuery): Promise<void> {
     const stmt = this.#sql(
-      "UPSERT INTO `stockspulse_moex/moex/futures/open_interest/history/" + ticker + "` (\n" +
+      "UPSERT INTO `stockspulse_moex/moex/futures/open_interest/open_interest_history_by_ticker` (\n" +
+      "    ticker,\n" +
       "    date,\n" +
       "    physical_futures_long,\n" +
       "    physical_futures_short,\n" +
@@ -50,6 +85,7 @@ export class Queries {
       "    judicial_holders_long,\n" +
       "    judicial_holders_short\n" +
       ") VALUES (\n" +
+      "    $ticker,\n" +
       "    $date,\n" +
       "    $physical_futures_long,\n" +
       "    $physical_futures_short,\n" +
@@ -61,6 +97,7 @@ export class Queries {
       "    $judicial_holders_short\n" +
       ");"
     )
+      .parameter("ticker", new Bytes(Buffer.from(args.ticker, "utf8")))
       .parameter("date", new Bytes(Buffer.from(args.date, "utf8")))
       .parameter("physical_futures_long", new Float(args.physicalFuturesLong))
       .parameter("physical_futures_short", new Float(args.physicalFuturesShort))
@@ -75,9 +112,10 @@ export class Queries {
   }
 
   // -- name: GetOpenInterestByDate :one
-  async getOpenInterestByDate({ticker}: { ticker: string }, date: string, configure?: ConfigureQuery): Promise<GetOpenInterestByDateRow | null> {
+  async getOpenInterestByDate(args: GetOpenInterestByDateParams, configure?: ConfigureQuery): Promise<GetOpenInterestByDateRow | null> {
     const stmt = this.#sql<[GetOpenInterestByDateRow]>(
       "SELECT\n" +
+      "    ticker,\n" +
       "    date,\n" +
       "    physical_futures_long,\n" +
       "    physical_futures_short,\n" +
@@ -87,15 +125,85 @@ export class Queries {
       "    judicial_futures_short,\n" +
       "    judicial_holders_long,\n" +
       "    judicial_holders_short\n" +
-      "FROM `stockspulse_moex/moex/futures/open_interest/history/" + ticker + "`\n" +
-      "WHERE date = $date;"
+      "FROM `stockspulse_moex/moex/futures/open_interest/open_interest_history_by_ticker`\n" +
+      "WHERE ticker = $ticker AND date = $date;"
     )
-      .parameter("date", new Bytes(Buffer.from(date, "utf8")));
+      .parameter("ticker", new Bytes(Buffer.from(args.ticker, "utf8")))
+      .parameter("date", new Bytes(Buffer.from(args.date, "utf8")));
     configure?.(stmt);
     const [rows] = await stmt;
 
     const row = rows[0];
-if (!row) return null;
-return { ...row, date: Buffer.from(row.date as unknown as Uint8Array).toString("utf8") };
+    if (!row) return null;
+    return {
+      ...row,
+      ticker: Buffer.from(row.ticker as unknown as Uint8Array).toString("utf8"),
+      date: Buffer.from(row.date as unknown as Uint8Array).toString("utf8"),
+    };
+  }
+
+  // -- name: GetOpenInterestDatesByTicker :many
+  async getOpenInterestDatesByTicker(ticker: string, configure?: ConfigureQuery): Promise<GetOpenInterestDatesByTickerRow[]> {
+    const stmt = this.#sql<[GetOpenInterestDatesByTickerRow]>(
+      "SELECT date\n" +
+      "FROM `stockspulse_moex/moex/futures/open_interest/open_interest_history_by_ticker`\n" +
+      "WHERE ticker = $ticker;"
+    )
+      .parameter("ticker", new Bytes(Buffer.from(ticker, "utf8")));
+    configure?.(stmt);
+    const [rows] = await stmt;
+
+    return rows.map((row) => ({
+      ...row,
+      date: Buffer.from(row.date as unknown as Uint8Array).toString("utf8"),
+    }));
+  }
+
+  // -- name: GetOpenInterestTickers :many
+  async getOpenInterestTickers(configure?: ConfigureQuery): Promise<GetOpenInterestTickersRow[]> {
+    const stmt = this.#sql<[GetOpenInterestTickersRow]>(
+      "SELECT DISTINCT ticker\n" +
+      "FROM `stockspulse_moex/moex/futures/open_interest/open_interest_history_by_ticker`\n" +
+      "ORDER BY ticker;"
+    );
+    configure?.(stmt);
+    const [rows] = await stmt;
+
+    return rows.map((row) => ({
+      ...row,
+      ticker: Buffer.from(row.ticker as unknown as Uint8Array).toString("utf8"),
+    }));
+  }
+
+  // -- name: GetOpenInterestHistory :many
+  async getOpenInterestHistory(args: GetOpenInterestHistoryParams, configure?: ConfigureQuery): Promise<GetOpenInterestHistoryRow[]> {
+    const stmt = this.#sql<[GetOpenInterestHistoryRow]>(
+      "SELECT\n" +
+      "    ticker,\n" +
+      "    date,\n" +
+      "    physical_futures_long,\n" +
+      "    physical_futures_short,\n" +
+      "    physical_holders_long,\n" +
+      "    physical_holders_short,\n" +
+      "    judicial_futures_long,\n" +
+      "    judicial_futures_short,\n" +
+      "    judicial_holders_long,\n" +
+      "    judicial_holders_short\n" +
+      "FROM `stockspulse_moex/moex/futures/open_interest/open_interest_history_by_ticker`\n" +
+      "WHERE ticker = $ticker AND date >= $from AND date <= $to\n" +
+      "ORDER BY date DESC\n" +
+      "LIMIT 1000;"
+    )
+      .parameter("ticker", new Bytes(Buffer.from(args.ticker, "utf8")))
+      .parameter("from", new Bytes(Buffer.from(args.from, "utf8")))
+      .parameter("to", new Bytes(Buffer.from(args.to, "utf8")));
+    configure?.(stmt);
+    const [rows] = await stmt;
+
+    return rows.map((row) => ({
+      ...row,
+      ticker: Buffer.from(row.ticker as unknown as Uint8Array).toString("utf8"),
+      date: Buffer.from(row.date as unknown as Uint8Array).toString("utf8"),
+    }));
   }
 }

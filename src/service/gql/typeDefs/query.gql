@@ -1,0 +1,7 @@
+type Query {
+  """Тикеры с сохранённой историей открытых позиций."""
+  openInterestTickers: [String!]!
+  openInterest(ticker: String!, date: String!): OpenInterest
+  """История за диапазон дат, до 1000 записей от новых к старым."""
+  openInterestHistory(ticker: String!, from: String!, to: String!): [OpenInterest!]!
+}

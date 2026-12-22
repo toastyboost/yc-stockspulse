@@ -1,0 +1,12 @@
+type OpenInterest {
+  ticker: String!
+  date: String!
+  physicalFuturesLong: Float!
+  physicalFuturesShort: Float!
+  physicalHoldersLong: Float!
+  physicalHoldersShort: Float!
+  judicialFuturesLong: Float!
+  judicialFuturesShort: Float!
+  judicialHoldersLong: Float!
+  judicialHoldersShort: Float!
+}

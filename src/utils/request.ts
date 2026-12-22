@@ -12,6 +12,13 @@ type RequestProps = {
   headers?: object;
 };
 
+export class HttpError extends Error {
+  constructor(public readonly status: number, message: string) {
+    super(message);
+    this.name = "HttpError";
+  }
+}
+
 const agents = [
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/51.0.2704.103 Safari/537.36",
   "Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:47.0) Gecko/20100101 Firefox/47.0",
@@ -61,27 +68,49 @@ export const request = async <T extends unknown>({
     headers.cookie = "sessionid=87zzdfuta0vugnel5bdyes109svp2xha";
   }
 
-  try {
-    if (delay) await wait(delay);
+  if (delay) await wait(delay);
 
-    const response = await fetch(url, {
-      headers,
-      method,
-      ...(body && { body: payload }),
-    });
+  const target = new URL(url);
+  const address = `${target.origin}${target.pathname}`;
+  const attempts = method === "GET" ? 3 : 1;
 
-    const contentType = response.headers.get("content-type");
-
-    if (contentType) {
-      const result = await response.json();
-      return result as T;
-    } else {
-      if (response.status === 429) {
-        await wait(1000);
-      }
-      throw response.statusText;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let response: Awaited<ReturnType<typeof fetch>>;
+    try {
+      response = await fetch(url, {
+        headers,
+        method,
+        ...(body && { body: payload }),
+      });
+    } catch (error) {
+      if (attempt === attempts) throw new Error(`Request failed for ${address}`, { cause: error });
+      await wait(1000 * 2 ** (attempt - 1));
+      continue;
     }
-  } catch (e) {
-    throw new Error(`${e}`);
+
+    const contentType = response.headers.get("content-type") ?? "unknown";
+    const text = await response.text();
+    const isHtml = /^\s*</.test(text);
+    const retryable = [429, 500, 502, 503, 504].includes(response.status) || (response.ok && isHtml);
+
+    if (retryable && attempt < attempts) {
+      const retryAfter = Number(response.headers.get("retry-after"));
+      const delayMs = retryAfter > 0 ? Math.min(retryAfter * 1000, 10000) : 1000 * 2 ** (attempt - 1);
+      console.warn(`Request to ${address} returned ${response.status} (${contentType}); retry ${attempt}/${attempts - 1}`);
+      await wait(delayMs);
+      continue;
+    }
+
+    if (!response.ok || isHtml) {
+      throw new HttpError(response.status, `Expected JSON from ${address}, received HTTP ${response.status} (${contentType})`);
+    }
+
+    try {
+      return JSON.parse(text) as T;
+    } catch (error) {
+      throw new Error(`Invalid JSON from ${address}, HTTP ${response.status} (${contentType})`, { cause: error });
+    }
   }
+
+  throw new Error(`Request failed for ${address}`);
 };

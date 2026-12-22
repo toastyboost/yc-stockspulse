@@ -39,42 +39,61 @@ source = source.replace(marker, (block, annotation, methodSource) => {
 
 if (changedMethods) fs.writeFileSync(file, source);
 
-// sqlc-ydb maps YDB's binary String to Uint8Array. Project dates are textual,
-// so expose them as strings while encoding/decoding at the SDK boundary.
+// Project YDB String columns contain UTF-8 text. Record the row fields before
+// changing their public types so query results can be decoded too.
+const stringRowFields = new Map();
+for (const [, typeName, body] of source.matchAll(/export type (\w+Row) = \{([\s\S]*?)\n\};/g)) {
+  const fields = [...body.matchAll(/readonly (\w+): Uint8Array;/g)].map((match) => match[1]);
+  if (fields.length) stringRowFields.set(typeName, fields);
+}
+
+// sqlc-ydb maps YDB String to Uint8Array. Expose text as strings while
+// encoding and decoding at the SDK boundary.
 let changedStringTypes = false;
 source = source.replace(/(:\s*)Uint8Array\b/g, (_match, prefix) => {
   changedStringTypes = true;
   return `${prefix}string`;
 });
 
-source = source.replace(/new Bytes\(args\.date\)/g, () => {
+source = source.replace(/new Bytes\((args\.\w+|\w+)\)/g, (_match, value) => {
   changedStringTypes = true;
-  return 'new Bytes(Buffer.from(args.date, "utf8"))';
-});
-source = source.replace(/new Bytes\(date\)/g, () => {
-  changedStringTypes = true;
-  return 'new Bytes(Buffer.from(date, "utf8"))';
+  return `new Bytes(Buffer.from(${value}, "utf8"))`;
 });
 
-// Query results still contain bytes at runtime even though the public generated
-// row type now describes the decoded textual date.
-source = source.replace(
-  /return rows\[0\] \?\? null;/g,
-  (statement) => {
-    if (!source.includes("GetOpenInterestByDateRow")) return statement;
+// Decode String fields belonging to the result type of each query.
+source = source.replace(marker, (block, annotation, methodSource) => {
+  const rowType = methodSource.match(/#sql<\[(\w+Row)\]>/)?.[1];
+  const fields = stringRowFields.get(rowType);
+  if (!fields?.length) return block;
+
+  methodSource = methodSource.replace(/return rows;/g, () => {
+    changedStringTypes = true;
+    return [
+      "return rows.map((row) => ({",
+      "  ...row,",
+      ...fields.map((field) => `  ${field}: Buffer.from(row.${field} as unknown as Uint8Array).toString("utf8"),`),
+      "}));",
+    ].join("\n    ");
+  });
+
+  methodSource = methodSource.replace(/return rows\[0\] \?\? null;/g, () => {
     changedStringTypes = true;
     return [
       "const row = rows[0];",
       "if (!row) return null;",
-      'return { ...row, date: Buffer.from(row.date as unknown as Uint8Array).toString("utf8") };',
-    ].join("\n");
-  },
-);
+      "return {",
+      "  ...row,",
+      ...fields.map((field) => `  ${field}: Buffer.from(row.${field} as unknown as Uint8Array).toString("utf8"),`),
+      "};",
+    ].join("\n    ");
+  });
+  return annotation + methodSource;
+});
 
 if (changedStringTypes) fs.writeFileSync(file, source);
 console.log(
   [
     changedMethods ? `Added dynamic table arguments to ${changedMethods} generated method(s).` : "No dynamic table identifiers found.",
-    changedStringTypes ? "Mapped generated YDB String dates to TypeScript string." : "No generated Uint8Array date types found.",
+    changedStringTypes ? "Mapped generated YDB String values to TypeScript string." : "No generated Uint8Array types found.",
   ].join(" "),
 );
