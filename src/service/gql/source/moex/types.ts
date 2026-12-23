@@ -1,4 +1,4 @@
-export type MoexOpenPosition = {
+export type MOEX_OPEN_POSITION = {
   tradedate: string;
   asset: string;
   title: string;
@@ -10,7 +10,7 @@ export type MoexOpenPosition = {
   type: string;
 };
 
-export type MoexOpenOptionRow = {
+export type MOEX_OPEN_OPTION_ROW = {
   Date: string;
   JuridicalLong: string;
   JuridicalShort: string;
@@ -19,23 +19,23 @@ export type MoexOpenOptionRow = {
   Summary: string;
 };
 
-export type MoexShare = {
+export type MOEX_SHARE = {
   SECID: string;
   SHORTNAME: string;
 };
 
-export type MoexShareMarketData = {
+export type MOEX_SHARE_MARKET_DATA = {
   SECID: string;
   BOARDID: string;
   LASTTOPREVPRICE: number | null;
   LAST: number | null;
 };
 
-export type MoexSharesResponse =
+export type MOEX_SHARES_RESPONSE =
   | { charsetinfo: { name: string } }
-  | { securities: MoexShare[]; marketdata: MoexShareMarketData[] };
+  | { securities: MOEX_SHARE[]; marketdata: MOEX_SHARE_MARKET_DATA[] };
 
-export type MoexFuturesSecurity = {
+export type MOEX_FUTURES_SECURITY = {
   SECID: string;
   BOARDID: string | null;
   SHORTNAME: string | null;
@@ -66,10 +66,10 @@ export type MoexFuturesSecurity = {
   NEW_INSTRUMENT: number | null;
 };
 
-export type MoexFuturesSecuritiesResponse = {
+export type MOEX_FUTURES_SECURITIES_RESPONSE = {
   securities: {
     metadata: Record<string, { type: string; bytes?: number; max_size?: number }>;
-    columns: (keyof MoexFuturesSecurity)[];
+    columns: (keyof MOEX_FUTURES_SECURITY)[];
     data: (string | number | null)[][];
   };
 };

@@ -7,6 +7,8 @@ import {
   BCS_ARTICLES,
   BCS_ARTICLE,
   BCS_FULL_ARTICLE,
+  BCS_EXPECTED_EVENTS_RESPONSE,
+  BCS_DIVIDENDS_RESPONSE,
 } from "./types";
 
 export const bcs = {
@@ -63,5 +65,25 @@ export const bcs = {
       url: `https://be.broker.ru/bcsexpress-partners-gateway/bcsexpress-article-aggregate/api/v1/articles/slide?articleid=${id}`,
     });
     return result;
+  },
+  getExpectedEvents: async (limit = 20) => {
+    const url = new URL(
+      "https://be.broker.ru/bcsexpress-partners-gateway/bcsexpress-expectedevents/api/v1/expectedevents",
+    );
+    url.searchParams.set("limit", String(limit));
+    return request<BCS_EXPECTED_EVENTS_RESPONSE>({ url: url.toString() });
+  },
+  getDividends: async () => {
+    const url = new URL(
+      "https://be.broker.ru/bcsexpress-partners-gateway/express-divcalendar/api/v2/dividends",
+    );
+    url.search = new URLSearchParams({
+      isActual: "true",
+      limit: "50",
+      order: "2",
+      sorting: "0",
+      isForeign: "false",
+    }).toString();
+    return request<BCS_DIVIDENDS_RESPONSE>({ url: url.toString() });
   },
 };

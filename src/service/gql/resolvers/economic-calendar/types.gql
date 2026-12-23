@@ -1,0 +1,198 @@
+enum TimeRange {
+  TODAY
+  TOMORROW
+  THIS_WEEK
+  NEXT_WEEK
+  THIS_MONTH
+  NEXT_MONTH
+}
+
+enum CalendarRegion {
+  ALL
+  RU
+  US
+}
+
+enum CalendarSource {
+  TBANK
+  BCS
+  FINANCEMARKER
+  MQL
+}
+
+interface CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+}
+
+type EconomicIndicatorEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  importance: String
+  country: String
+  currencyCode: String
+  forecastValue: String
+  previousValue: String
+  actualValue: String
+  releaseDate: Float
+  impactDirection: Int
+  impactValue: String
+}
+
+type EconomicDataEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  importance: String
+  country: String
+  currencyCode: String
+  forecastValue: String
+  previousValue: String
+  actualValue: String
+  releaseDate: Float
+  impactDirection: Int
+  impactValue: String
+}
+
+type EconomicReportEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  details: String
+  period: String
+  periodYear: Int
+  periodNumber: Int
+  isImportant: Boolean!
+}
+
+type EconomicExpirationEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  details: String
+  nominalValue: Float
+  nominalCurrency: String
+}
+
+type EconomicDividendEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  paymentValue: Float
+  paymentCurrency: String
+  paymentYield: Float
+  assetType: String
+  isImportant: Boolean!
+  recordDate: String
+  isActual: Boolean
+  closingPrice: Float
+  details: String
+  disclosureId: Int
+  disclosureStatus: String
+}
+
+type EconomicOtherEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  details: String
+  paymentValue: Float
+  paymentCurrency: String
+  paymentYield: Float
+  assetType: String
+  isImportant: Boolean!
+}
+
+type EconomicDisclosureEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+
+  id: Int!
+  category: String!
+  details: String
+  exchange: String
+  dividendId: Int
+  dividendStatus: String
+  period: String
+  year: Int
+  month: Int
+  reportType: String
+  transactionType: String
+  systemStatus: String
+  isImportant: Boolean!
+}
+
+type EconomicInsiderEvent implements CalendarEvent {
+  source: String!
+  type: String!
+  ticker: String!
+  name: String!
+  date: String!
+  url: String
+  id: Int!
+  transactionDate: String!
+  fillingDate: String!
+  amount: Float
+  currency: String
+  price: Float
+  value: Float
+  insider: String
+  insiderRole: String
+  insiderTitle: String
+  reason: String
+  approximate: String
+  ownGroup: String
+  exchange: String
+  systemStatus: String
+  isImportant: Boolean!
+}
+
+type EconomicCalendar {
+  indicators: [EconomicIndicatorEvent!]!
+  economic: [EconomicDataEvent!]!
+  other: [EconomicOtherEvent!]!
+}
+
+type CompaniesCalendar {
+  reports: [EconomicReportEvent!]!
+  disclosures: [EconomicDisclosureEvent!]!
+  insiders: [EconomicInsiderEvent!]!
+}
+
+type DividendCalendar {
+  expirations: [EconomicExpirationEvent!]!
+  dividends: [EconomicDividendEvent!]!
+}

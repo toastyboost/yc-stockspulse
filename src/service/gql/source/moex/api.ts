@@ -2,11 +2,11 @@
 import { wait } from "#utils/async";
 import { HttpError, request } from "#utils/request";
 import type {
-  MoexFuturesSecuritiesResponse,
-  MoexFuturesSecurity,
-  MoexOpenOptionRow,
-  MoexOpenPosition,
-  MoexSharesResponse,
+  MOEX_FUTURES_SECURITIES_RESPONSE,
+  MOEX_FUTURES_SECURITY,
+  MOEX_OPEN_OPTION_ROW,
+  MOEX_OPEN_POSITION,
+  MOEX_SHARES_RESPONSE,
 } from "./types";
 
 const moexApi = "https://www.moex.com/api/contract/OpenOptionService";
@@ -43,19 +43,19 @@ export const moex = {
 
       }).toString();
 
-      const response = await request<MoexSharesResponse[]>({ url: url.toString() });
+      const response = await request<MOEX_SHARES_RESPONSE[]>({ url: url.toString() });
       const securities = response.find(
-        (item): item is Extract<MoexSharesResponse, { securities: unknown }> => "securities" in item,
+        (item): item is Extract<MOEX_SHARES_RESPONSE, { securities: unknown }> => "securities" in item,
       );
 
       return securities?.securities.map(({ SECID }) => SECID) ?? [];
     },
   },
   futures: {
-    securities: async (): Promise<MoexFuturesSecurity[]> => {
+    securities: async (): Promise<MOEX_FUTURES_SECURITY[]> => {
       const url = new URL(`${moexIss}/engines/futures/markets/forts/securities.json`);
       url.searchParams.set("iss.only", "securities");
-      const response = await request<MoexFuturesSecuritiesResponse>({ url: url.toString() });
+      const response = await request<MOEX_FUTURES_SECURITIES_RESPONSE>({ url: url.toString() });
       const table = response?.securities;
       if (!table || !Array.isArray(table.columns) || !Array.isArray(table.data) || !table.columns.includes("SECID")) {
         throw new Error("Unexpected MOEX FORTS securities response");
@@ -66,7 +66,7 @@ export const moex = {
         if (typeof security.SECID !== "string" || !security.SECID) {
           throw new Error("Invalid MOEX FORTS SECID");
         }
-        return security as MoexFuturesSecurity;
+        return security as MOEX_FUTURES_SECURITY;
       });
     },
     tickers: async (): Promise<string[]> => {
@@ -76,9 +76,9 @@ export const moex = {
     openPostions: async ({ date, ticker }: { date: string; ticker: string }) => {
       const url = `${moexApi}/${encodeURIComponent(date)}/F/${encodeURIComponent(ticker)}/json`;
 
-      let result: MoexOpenOptionRow[];
+      let result: MOEX_OPEN_OPTION_ROW[];
       try {
-        result = await request<MoexOpenOptionRow[]>({ url });
+        result = await request<MOEX_OPEN_OPTION_ROW[]>({ url });
       } catch (error) {
         if (error instanceof HttpError) throw error;
         const detail = error instanceof Error ? error.message : String(error);
@@ -89,7 +89,7 @@ export const moex = {
         throw new Error(`Unexpected MOEX open positions response for ${ticker} ${date}`);
       }
 
-      return result.map((row, index): MoexOpenPosition => ({
+      return result.map((row, index): MOEX_OPEN_POSITION => ({
         tradedate: date,
         asset: ticker,
         title: positionTitles[index],

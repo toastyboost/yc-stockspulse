@@ -9,6 +9,8 @@ type RequestProps = {
   delay?: number;
   type?: "formData";
   headers?: object;
+  timeoutMs?: number;
+  attempts?: number;
 };
 
 export class HttpError extends Error {
@@ -34,6 +36,8 @@ export const request = async <T extends unknown>({
   delay = 0,
   type,
   headers: s = {},
+  timeoutMs = 15_000,
+  attempts: configuredAttempts,
 }: RequestProps) => {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -71,7 +75,7 @@ export const request = async <T extends unknown>({
 
   const target = new URL(url);
   const address = `${target.origin}${target.pathname}`;
-  const attempts = method === "GET" ? 3 : 1;
+  const attempts = configuredAttempts ?? (method === "GET" ? 3 : 1);
 
   for (let attempt = 1; attempt <= attempts; attempt++) {
     let response: Awaited<ReturnType<typeof fetch>>;
@@ -79,6 +83,7 @@ export const request = async <T extends unknown>({
       response = await fetch(url, {
         headers,
         method,
+        signal: AbortSignal.timeout(timeoutMs),
         ...(body && { body: payload }),
       });
     } catch (error) {

@@ -1,7 +1,7 @@
 import { moex } from "../service/gql/source/moex/api";
 import { run } from "../service/ydb/run";
 import { Queries } from "../service/ydb/typescript/queries";
-import type { MoexOpenPosition } from "../service/gql/source/moex/types";
+import type { MOEX_OPEN_POSITION } from "../service/gql/source/moex/types";
 import { HttpError } from "../utils/request";
 
 const MAX_EMPTY_DAYS = 7;
@@ -13,7 +13,7 @@ export class UnknownTickerError extends Error {
   }
 }
 
-function valueRow(rows: MoexOpenPosition[], title: string) {
+function valueRow(rows: MOEX_OPEN_POSITION[], title: string) {
   return rows.find((row) => row.title === title);
 }
 

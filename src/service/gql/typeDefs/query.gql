@@ -13,4 +13,19 @@ type Query {
     to: String!
   ): [OpenInterest!]!
   articles(source: [String!]!): [Article!]!
+  economicCalendar(
+    timeRange: TimeRange!
+    region: [CalendarRegion!]!
+    sources: [CalendarSource!]!
+  ): EconomicCalendar!
+  companiesCalendar(
+    timeRange: TimeRange!
+    region: [CalendarRegion!]!
+    sources: [CalendarSource!]!
+  ): CompaniesCalendar!
+  dividendCalendar(
+    timeRange: TimeRange!
+    region: [CalendarRegion!]!
+    sources: [CalendarSource!]!
+  ): DividendCalendar!
 }

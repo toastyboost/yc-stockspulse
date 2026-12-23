@@ -4,7 +4,7 @@ import {
   BCS_ARTICLE,
   BCS_INSTRUMENTS_RESULT,
   BSC_FUTURES_LIST_RESULT_ITEM,
-  MarketDomain,
+  BCS_MARKET_DOMAIN,
 } from "./types";
 
 export const BCS_INSTRUMENT_NAME_MAP: Record<string, string> = {
@@ -120,7 +120,7 @@ export const mapBcsInstrument = (instrument: BCS_INSTRUMENTS_RESULT) => {
   };
 };
 
-export const bcsInstruments: Record<MarketDomain, string[]> = {
+export const bcsInstruments: Record<BCS_MARKET_DOMAIN, string[]> = {
   futures: [],
   indices: ["RGBI"],
   indicators: [],

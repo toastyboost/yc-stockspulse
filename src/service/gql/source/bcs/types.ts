@@ -1,6 +1,6 @@
 import { BCS_INSTRUMENT_NAME_MAP } from "./map";
 
-export type MarketDomain =
+export type BCS_MARKET_DOMAIN =
   | "futures"
   | "indices"
   | "resources"
@@ -9,6 +9,66 @@ export type MarketDomain =
   | "metals"
   | "bonds"
   | "crypto";
+
+export type BCS_EXPECTED_EVENT = {
+  id: string;
+  description: string;
+  isImportance: boolean;
+  earningDate: string;
+  instrument: {
+    classCode: string;
+    secureCode: string;
+    isin: string;
+    shortName: string;
+  } | null;
+  title: string;
+};
+
+export type BCS_EXPECTED_EVENTS_RESPONSE = {
+  total: number;
+  hasMore: boolean;
+  data: BCS_EXPECTED_EVENT[];
+  lastValue: string | null;
+};
+
+export type BCS_PREVIOUS_DIVIDEND = {
+  id: string;
+  securityName: string;
+  exDividendDate: string;
+  recordDate: string;
+  size: number;
+  closingPrice: number;
+  rate: number;
+  currency: string;
+  isActual: boolean;
+};
+
+export type BCS_DIVIDEND = {
+  id: string;
+  isinCode: string;
+  securityName: string;
+  issuerName: string;
+  securCode: string;
+  classCode: string;
+  instrumentCurrency: string;
+  closingPrice: number;
+  size: number;
+  currency: string;
+  rate: number;
+  exDividendDate: string;
+  recordDate: string;
+  isActual: boolean;
+  isForeign: boolean;
+  industryId: string;
+  previousDividends: BCS_PREVIOUS_DIVIDEND[];
+};
+
+export type BCS_DIVIDENDS_RESPONSE = {
+  data: BCS_DIVIDEND[];
+  hasMore: boolean;
+  lastValue: string | null;
+  total: number;
+};
 
 export type BSC_FUTURES_LIST_RESULT_ITEM = {
   issuer: string;
