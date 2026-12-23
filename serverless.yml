@@ -10,6 +10,10 @@ useDotenv: true
 provider:
   name: yandex-cloud
   runtime: nodejs22
+  environment:
+    ENV: ${env:ENV}
+    STOCKSPULSE_BOT_TOKEN: ${env:STOCKSPULSE_BOT_TOKEN}
+    STOCKSPULSE_DEV_BOT_TOKEN: ${env:STOCKSPULSE_DEV_BOT_TOKEN}
   httpApi:
     payload: "1.0"
 
@@ -22,17 +26,31 @@ package:
 
 functions:
   lambda:
-    environment:
-      ENV: ${env:ENV}
     handler: dist/index.lambda
     memorySize: 128
     timeout: 540
     account: derzhavin
+    
   graphql:
-    environment:
-      ENV: ${env:ENV}
     handler: dist/index.graphql
     memorySize: 128
     timeout: 60
     account: derzhavin
+
+  cron-posting:
+    handler: dist/index.cronPosting
+    environment:
+      ENV: ${env:ENV}
+      STOCKSPULSE_BOT_TOKEN: ${env:STOCKSPULSE_BOT_TOKEN}
+      STOCKSPULSE_DEV_BOT_TOKEN: ${env:STOCKSPULSE_DEV_BOT_TOKEN}
+    memorySize: 256
+    timeout: 540
+    account: derzhavin
+    events:
+      - cron:
+          expression: "*/1 * * * ? *"
+          account: derzhavin
+          retry:
+            attempts: 2
+            interval: 10
 

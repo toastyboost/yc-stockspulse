@@ -1,5 +1,4 @@
 import fetch from "node-fetch";
-import FormData from "form-data";
 
 import { wait } from "./async";
 
@@ -51,7 +50,7 @@ export const request = async <T extends unknown>({
     headers["partner-token"] = "A5264D52-1510-4E42-8E90-E729FF405646";
   }
 
-  let payload: string | FormData = JSON.stringify(body);
+  let payload = JSON.stringify(body);
 
   // MQL
 

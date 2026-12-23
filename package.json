@@ -27,6 +27,7 @@
     "@ydbjs/auth": "^6.3.2",
     "@ydbjs/core": "^6.3.2",
     "@ydbjs/query": "^6.4.0",
+    "date-fns-tz": "^3.2.0",
     "graphql": "^17.1.0",
     "graphql-playground-html": "^1.6.30",
     "node-fetch": "^3.3.2"

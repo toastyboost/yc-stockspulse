@@ -1,6 +1,5 @@
 
 import { ydb } from "#service/ydb/utils";
-import { wait } from "#utils/async";
 import { moex } from "../service/gql/source/moex/api";
 
 export const drop = {

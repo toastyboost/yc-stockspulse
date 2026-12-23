@@ -1,0 +1,11 @@
+type Article {
+  id: String!
+  title: String!
+  url: String!
+  excerpt: String!
+  image: String!
+  publishedAt: String!
+  category: String!
+  author: String
+  source: String!
+}

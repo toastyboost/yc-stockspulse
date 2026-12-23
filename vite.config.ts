@@ -9,6 +9,8 @@ export default defineConfig({
       { find: /^#service\//, replacement: `${srcDir}service/` },
       { find: /^#utils\//, replacement: `${srcDir}utils/` },
       { find: /^#tasks\//, replacement: `${srcDir}tasks/` },
+      { find: /^#cron\//, replacement: `${srcDir}cron/` },
+      { find: /^#channel\//, replacement: `${srcDir}channel/` },
     ],
   },
   build: {
@@ -24,7 +26,6 @@ export default defineConfig({
       external: [
         "@yandex-cloud/function-types",
         "node-fetch",
-        "form-data",
         "graphql",
         "graphql-playground-html",
         /^@ydbjs\//,

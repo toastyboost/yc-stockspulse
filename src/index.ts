@@ -1,10 +1,9 @@
 import { collect, UnknownTickerError } from "#tasks/collect";
 import type { Handler } from "@yandex-cloud/function-types";
 
-export const lambda = async (
-  event: Parameters<Handler.Http>[0],
+export const lambda: Handler.Http = async (
+  event
 ) => {
-
   try {
     await collect.openInterestBy(event.queryStringParameters?.ticker);
   } catch (error) {
@@ -26,3 +25,4 @@ export const lambda = async (
 };
 
 export { graphqlHandler as graphql } from "#service/gql/index";
+export { cronPostingHandler as cronPosting } from "#cron/index";
